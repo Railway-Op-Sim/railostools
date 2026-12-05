@@ -121,8 +121,11 @@ class Service(pydantic.BaseModel, Mapping[datetime.time, Element]):
         self.add_item(_pass)
         return self
 
-    def rear_split(self, reference: str, time: TimeStr) -> Service:
-        _rsplit = rsp(time=cast(datetime.time, time), new_service_ref=Reference.from_str(reference))
+    def rear_split(self, reference: str, time: TimeStr) -> "Service":
+        _rsplit = rsp(
+            time=cast(datetime.time, time),
+            new_service_ref=Reference.from_str(reference),
+        )
         self.add_item(_rsplit)
         return self.__class__(
             start_type="Sns",
@@ -133,11 +136,15 @@ class Service(pydantic.BaseModel, Mapping[datetime.time, Element]):
             **self.specifications,
         )
 
-    def front_split(self, reference: str, time: str) -> Service:
+    def front_split(self, reference: str, time: str) -> "Service":
         _start, _offset = adjust_above_24hr(
             time_candidate=time, error_message="Failed to split time"
         )
-        _fsplit: fsp = fsp(time=_start, time_days=_offset, new_service_ref=Reference.from_str(reference))
+        _fsplit: fsp = fsp(
+            time=_start,
+            time_days=_offset,
+            new_service_ref=Reference.from_str(reference),
+        )
         self.add_item(_fsplit)
         return self.__class__(
             start_type="Sns",
@@ -148,7 +155,7 @@ class Service(pydantic.BaseModel, Mapping[datetime.time, Element]):
             **self.specifications,
         )
 
-    def join_other(self, other: Service, time: str) -> Service:
+    def join_other(self, other: "Service", time: str) -> "Service":
         """End this service by joining to another."""
         _time, _offset = adjust_above_24hr(
             time_candidate=time, error_message="Invalid time for service join."
@@ -178,7 +185,7 @@ class Service(pydantic.BaseModel, Mapping[datetime.time, Element]):
         self.add_item(_csp)
         return self
 
-    def become(self, new_reference: str, time: str) -> Service:
+    def become(self, new_reference: str, time: str) -> "Service":
         """Finish current service and form new."""
         _time, _offset = adjust_above_24hr(
             time_candidate=time, error_message="Invalid time for service join."
@@ -212,7 +219,7 @@ class TTB:
         power: pydantic.PositiveInt,
         mass: pydantic.PositiveInt,
         start_position: tuple[Coordinate, Coordinate],
-    ) -> Service:
+    ) -> "Service":
         if self._services.get(reference):
             raise NotImplementedError(
                 f"Failed to initialise service '{reference}', "

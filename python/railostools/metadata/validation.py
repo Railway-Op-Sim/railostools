@@ -13,16 +13,78 @@ from pydantic import ConfigDict
 import railostools.exceptions as railos_exc
 
 
+def _year_validator(year: int | None, *, auto_assign: bool = True) -> int | None:
+    if not year:
+        if auto_assign:
+            return year
+        return None
+    if year < 1700:
+        raise railos_exc.MetadataError("Expected year value to be > 1700")
+
+
+def _difficulty_validator(difficulty: int | None) -> int | None:
+    if not difficulty:
+        return difficulty
+    if difficulty < 1 or difficulty > 5:
+        raise railos_exc.MetadataError("Difficulty must be in range [1, 5]")
+    return difficulty
+
+
+class Scenario(pydantic.BaseModel):
+    name: str | None = pydantic.Field(
+        None, description="title of the simulation project"
+    )
+    rly_file: str | None = pydantic.Field(
+        None, description="alternative .rly filename of this scenario"
+    )
+    ttb_files: list[str] | None = pydantic.Field(
+        None, description="alterntive list of timetable .ttb files for this scenario"
+    )
+    doc_files: list[str] | None = pydantic.Field(
+        None,
+        description="list of documentation files (.pdf, .md, .txt) specific to this scenario",
+    )
+    year: int | None = pydantic.Field(
+        None, description="year of scenario if different to main project"
+    )
+    description: str | None = pydantic.Field(
+        None, description="a brief line summary of this scenario"
+    )
+    ssn_files: list[str] | None = pydantic.Field(
+        None, description="list of session .ssn files specifically for this scenario"
+    )
+    img_files: list[str] | None = pydantic.Field(
+        None, description="list of image files specifically relating to this scenario"
+    )
+    graphic_files: list[str] | None = pydantic.Field(
+        None, description="list of graphic files specifically relating to this scenario"
+    )
+    difficulty: int | None = pydantic.Field(
+        None, description="estimate of the scenario difficulty"
+    )
+
+    model_config = ConfigDict(extra="forbid")
+
+    @pydantic.field_validator("year")
+    def validate_year(cls, year: int | None) -> int | None:
+        return _year_validator(year, auto_assign=False)
+
+    @pydantic.field_validator("difficulty")
+    def validate_difficulty(cls, difficulty: int | None) -> int | None:
+        return _difficulty_validator(difficulty)
+
+
 class Metadata(pydantic.BaseModel):
+    schema_version: str = pydantic.Field("2", description="version of metadata schema")
     name: str = pydantic.Field(..., description="title of the simulation project")
-    rly_file: str = pydantic.Field(
-        ..., description=".rly filename of the simulation itself"
+    rly_file: str | None = pydantic.Field(
+        None, description=".rly filename of the simulation itself"
     )
-    ttb_files: list[str] = pydantic.Field(
-        ..., description="list of timetable .ttb. files"
+    ttb_files: list[str] | None = pydantic.Field(
+        None, description="list of timetable .ttb. files"
     )
-    doc_files: list[str] = pydantic.Field(
-        ..., description="list of documentation files (.pdf, .md, .txt)"
+    doc_files: list[str] | None = pydantic.Field(
+        None, description="list of documentation files (.pdf, .md, .txt)"
     )
     country_code: str = pydantic.Field(
         ..., description="if factual simulation alpha-2 country code, else FN"
@@ -69,23 +131,61 @@ class Metadata(pydantic.BaseModel):
         None, description="minimum required RailOS version"
     )
     signal_position: Literal["left", "right"] = "left"
+    scenarios: list[Scenario] | None = pydantic.Field(
+        None,
+        description="If applicable, sub-simulations (scenarios) for this project.",
+        alias="scenario",
+    )
 
     model_config = ConfigDict(extra="forbid")
 
+    @pydantic.model_validator(mode="after")
+    def check_mandatory_files(self) -> typing.Self:
+        """Check required files are provided.
+
+        User now has choice of globally specifying these keys at the top level,
+        or specifying values for each in each scenario.
+        """
+        if not self.rly_file and not all(
+            scenario.rly_file for scenario in self.scenarios or []
+        ):
+            raise ValueError(
+                "A value must either be provided for address 'rly_file' or all members of 'scenario.rly_file'."
+            )
+        if not self.ttb_files and not all(
+            scenario.ttb_files for scenario in self.scenarios or []
+        ):
+            raise ValueError(
+                "A value must either be provided for address 'ttb_files' or all members of 'scenario.ttb_files'."
+            )
+        if not self.doc_files and not all(
+            scenario.doc_files for scenario in self.scenarios or []
+        ):
+            raise ValueError(
+                "A value must either be provided for address 'doc_files' or all members of 'scenario.doc_files'."
+            )
+        return self
+
+    @pydantic.model_validator(mode="before")
+    def check_schema_version(
+        cls, values: dict[str, typing.Any]
+    ) -> dict[str, typing.Any]:
+        """Verify correct schema version."""
+        if (_schema_version := values.get("schema_version", "1")) != "2" and values.get(
+            "scenarios"
+        ):
+            raise ValueError(
+                f"Key 'scenarios' is supported in metadata schema v{_schema_version}"
+            )
+        return values
+
     @pydantic.field_validator("year")
-    def validate_year(cls, year) -> int | None:
-        if not year:
-            return year
-        if year < 1700:
-            raise railos_exc.MetadataError("Expected year value to be > 1700")
+    def validate_year(cls, year: int | None) -> int | None:
+        return _year_validator(year)
 
     @pydantic.field_validator("difficulty")
-    def validate_difficulty(cls, difficulty) -> int | None:
-        if not difficulty:
-            return difficulty
-        if difficulty < 1 or difficulty > 5:
-            raise railos_exc.MetadataError("Difficulty must be in range [1, 5]")
-        return difficulty
+    def validate_difficulty(cls, difficulty: int | None) -> int | None:
+        return _difficulty_validator(difficulty)
 
     @pydantic.field_validator("country_code")
     def validate_country_code(cls, country_code) -> str:
