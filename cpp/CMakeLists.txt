@@ -1,12 +1,12 @@
 cmake_minimum_required( VERSION 3.20 )
-set( CMAKE_CXX_STANDARD 23 )
+set( CMAKE_CXX_STANDARD 20 )
 set( CMAKE_CXX_STANDARD_REQUIRED True )
 
 option( RAILOSTOOLS_BUILD_TESTS "Build Unit Tests" OFF )
 option( RAILOSTOOLS_CODE_COVERAGE "Enable Coverage" OFF )
 set( RAILOSTOOLS railostools )
 
-project( ${RAILOSTOOLS} VERSION 0.6.1 LANGUAGES CXX )
+project( ${RAILOSTOOLS} VERSION 0.7.0 LANGUAGES CXX )
 set( TOMLPP tomlplusplus )
 set( SEMVER semver )
 
