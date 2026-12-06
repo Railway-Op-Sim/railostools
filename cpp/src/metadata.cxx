@@ -139,24 +139,27 @@ RailOSTools::Metadata::relative_file_paths() const {
   }
 
   for (const auto &ttb_file : ttb_files_) {
-    out_files_.push_back(std::filesystem::path("Program_Timetables") /
+    out_files_.push_back(std::filesystem::path("Railway/Program_Timetables") /
                          ttb_file);
   }
   for (const auto &ssn_file : ssn_files_) {
-    out_files_.push_back(std::filesystem::path("Sessions") / ssn_file);
+    out_files_.push_back(std::filesystem::path("Railway/Sessions") / ssn_file);
   }
   for (const auto &img_file : img_files_) {
-    out_files_.push_back(std::filesystem::path("Images") / img_file);
+    out_files_.push_back(std::filesystem::path("Railway/Images") / img_file);
   }
   for (const auto &rly_file : rly_files_) {
-    out_files_.push_back(std::filesystem::path("Railway") / rly_file);
+    out_files_.push_back(std::filesystem::path("Railway/Railways") / rly_file);
   }
   for (const auto &graphic_file : graphic_files_) {
-    out_files_.push_back(std::filesystem::path("Graphics") / graphic_file);
+    out_files_.push_back(std::filesystem::path("Railway/Graphics") /
+                         graphic_file);
   }
   for (const auto &doc_file : doc_files_) {
-    out_files_.push_back(std::filesystem::path("Documents") / doc_file);
+    out_files_.push_back(std::filesystem::path("Railway/Documents") / doc_file);
   }
+  out_files_.push_back(std::filesystem::path("Railway/Metadata") /
+                       toml_file().filename());
   return out_files_;
 }
 
