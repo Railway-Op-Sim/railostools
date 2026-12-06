@@ -1,0 +1,26 @@
+name = "Simulation of Fictional"
+description = "Fake simulation for testing"
+display_name = "Fiction Fake"
+country_code = "FN"
+rly_file = "FakeFiction.rly"
+graphic_files = ["FakeFiction.jpg"]
+doc_files = ["README.md"]
+year = 2021
+factual = true
+author = "Krizar"
+version = "1.0.0"
+contributors = ["Albert Ball"]
+release_date = "2021-10-09"
+signal_position = "left"
+
+[[scenario]]
+ttb_files = ["FakeFictional_2021.ttb"]
+ssn_files = ["FakeFictional_2021.ssn"]
+img_files = ["FakeFictional_2021.bmp"]
+difficulty = 3
+
+[[scenario]]
+ttb_files = ["FakeFictional_1994.ttb"]
+ssn_files = ["FakeFictional_1994.ssn"]
+img_files = ["FakeFictional_1994.bmp"]
+difficulty = 2
