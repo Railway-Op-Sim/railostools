@@ -1,6 +1,6 @@
 [project]
 name = "railostools"
-version = "1.3.0"
+version = "1.4.0"
 description = "API and CLI for interaction with Railway Operation Simulator"
 authors = [{ name = "Kristian Zarębski", email = "krizar312@gmail.com" }]
 license = { text = "GPL-v3.0" }
@@ -13,10 +13,10 @@ dependencies = [
     "pandas>=2.3.3,<3.0.0",
     "matplotlib (>=3.11.0,<4.0.0)",
     "tqdm (>=4.67.1,<5.0.0)",
-    "pydantic (>=2.10.6,<3.0.0)",
+    "pydantic (>=2.14.4,<3.0.0)",
     "click (>=8.1.8,<9.0.0)",
     "semver (>=3.0.4,<4.0.0)",
-    "igraph>=0.11.8,<0.12.0",
+    "igraph>=0.11.9,<0.12.0",
 ]
 
 [project.scripts]
